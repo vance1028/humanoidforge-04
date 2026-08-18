@@ -25,7 +25,7 @@ func (s *Service) changeRobotMissionBatch(ctx context.Context, meta RequestMeta,
 		repo, ok := tx.(interface {
 			StartRobotMissionBatch(context.Context, string, int64) error
 			CompleteRobotMissionBatch(context.Context, string, int64) error
-			CancelRobotMissionBatchStateOnly(context.Context, string, int64) error
+			CancelRobotMissionBatch(context.Context, string, int64) error
 		})
 		if !ok {
 			return fmt.Errorf("missionBatch repository unavailable")
@@ -37,7 +37,7 @@ func (s *Service) changeRobotMissionBatch(ctx context.Context, meta RequestMeta,
 		case domain.RobotMissionBatchCompleted:
 			err = repo.CompleteRobotMissionBatch(ctx, id, version)
 		case domain.RobotMissionBatchCancelled:
-			err = repo.CancelRobotMissionBatchStateOnly(ctx, id, version)
+			err = repo.CancelRobotMissionBatch(ctx, id, version)
 		}
 		if err != nil {
 			return err

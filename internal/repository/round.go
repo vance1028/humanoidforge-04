@@ -26,25 +26,6 @@ func (t *transaction) CancelRobotMissionBatch(ctx context.Context, id string, ve
 	return changeRobotMissionBatch(ctx, t.tx, id, domain.RobotMissionBatchCancelled, version)
 }
 
-func (p *Postgres) CancelRobotMissionBatchStateOnly(ctx context.Context, id string, version int64) error {
-	return cancelRobotMissionBatchStateOnly(ctx, p.pool, id, version)
-}
-
-func (t *transaction) CancelRobotMissionBatchStateOnly(ctx context.Context, id string, version int64) error {
-	return cancelRobotMissionBatchStateOnly(ctx, t.tx, id, version)
-}
-
-func cancelRobotMissionBatchStateOnly(ctx context.Context, q sqler, id string, version int64) error {
-	result, err := q.Exec(ctx, `UPDATE mission_batches SET status='cancelled',version=version+1,completed_at=now() WHERE id=$1 AND version=$2 AND status IN ('queued','running')`, id, version)
-	if err != nil {
-		return fmt.Errorf("cancel missionBatch: %w", err)
-	}
-	if result.RowsAffected() != 1 {
-		return domain.ErrConflict
-	}
-	return nil
-}
-
 func changeRobotMissionBatch(ctx context.Context, q sqler, id string, status domain.RobotMissionBatchStatus, version int64) error {
 	if status == domain.RobotMissionBatchCancelled {
 		var changed int
